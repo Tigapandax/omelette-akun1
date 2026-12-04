@@ -66,6 +66,10 @@ function validate(text: string): string[] {
   const variations = text.match(/Variations:([\s\S]*?)Tips:/)?.[1] ?? "";
   if (!/1\)/.test(variations) || !/2\)/.test(variations))
     problems.push("must give exactly two numbered variations");
+  // Variations must stay cookable: each names its filling with an exact
+  // amount, like the base recipe does.
+  if (!/60g/.test(variations) || !/40g/.test(variations))
+    problems.push("each variation must name its filling amount (60g mushrooms, 40g salmon)");
   const tips = text.match(/Tips:([\s\S]*)$/)?.[1] ?? "";
   if (!/1\)/.test(tips) || !/2\)/.test(tips) || !/3\)/.test(tips))
     problems.push("must give three numbered tips");
@@ -93,6 +97,11 @@ function selfTest(): void {
       text: ENTRY.replace("medium-low", "high"),
       shouldPass: false,
       label: "heat level changed",
+    },
+    {
+      text: ENTRY.replace("60g sliced mushrooms", "some mushrooms"),
+      shouldPass: false,
+      label: "variation filling amount removed",
     },
   ];
   for (const c of cases) {
